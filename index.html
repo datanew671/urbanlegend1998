@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watcher Zone Movies & Web Series Watch And Dawnload</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1fr 400px;
+            }
+        }
+        
+        /* Video Player Styles */
+        .video-player-container {
+            position: sticky;
+            top: 20px;
+            background: #2d2d2d;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .player-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff4444;
+        }
+        
+        .close-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: #cc0000;
+        }
+        
+        .video-player video {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            background: #000;
+        }
+    
+        /* Content Area */
+        .content-area {
+            background: #2d2d2d;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .movie-info {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .movie-title {
+            font-size: 28px;
+            color: #ff4444;
+            margin-bottom: 10px;
+        }
+        
+        .movie-meta {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .movie-meta span {
+            background: #3a3a3a;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .movie-description {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            color: #ccc;
+        }
+        
+        .image-placeholder {
+            text-align: center;
+            margin: 20px 0;
+            padding: 1px 1px;
+            background: linear-gradient(135deg, #333, #555);
+            border: 2px dashed #666;
+            border-radius: 10px;
+            color: #ccc;
+        }
+        
+        .image-placeholder h3 {
+            margin-bottom: 10px;
+            color: #ff4444;
+        }
+        
+        /* Play Button */
+        .play-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .play-btn {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .play-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 68, 68, 0.4);
+            background: linear-gradient(135deg, #ff5555, #dd0000);
+        }
+        
+        .play-btn:active {
+            transform: translateY(1px);
+        }
+        
+        /* Movie Details */
+        .movie-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .detail-card {
+            background: #3a3a3a;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ff4444;
+        }
+        
+        .detail-card h3 {
+            color: #ff4444;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 767px) {
+            .video-player-container {
+                position: relative;
+                top: 0;
+            }
+            
+            .movie-title {
+                font-size: 24px;
+            }
+            
+            .play-btn {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #2d2d2d;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #ff4444;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Video Player Section -->
+        <div class="video-player-container" id="videoPlayerContainer" style="display: none;">
+            <div class="player-header">
+                <div class="player-title" id="currentMovieTitle">Now Playing</div>
+                <button class="close-btn" onclick="hideVideoPlayer()">Close</button>
+            </div>
+            <div class="video-player">
+                <video controls playsinline id="currentVideo">
+                    Your browser does not support HTML5 video.
+                </video>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Movie Poster -->
+            <div class="image-placeholder">
+                <img src="https://m.media-amazon.com/images/M/MV5BZWNkZjQ1NzktNTlkZC00MDRiLWIzNjEtMmQwNDg5NzdjYTI5XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg" alt="Movie Poster" style="width: 100%; border-radius: 10px;">
+            </div>
+
+            <!-- Movie Info -->
+            <div class="movie-info">
+                <h1 class="movie-title">Urban Legend (1998) in Hindi</h1>
+                <div class="movie-meta">
+                    <span>1998</span>
+                    <span>Horror/Mystery/Thriller</span>
+                    <span>1h 39m</span>
+                    <span>★ 5.6/10</span>
+                </div>
+                <p class="movie-description">
+When a series of murders take place in and around her university, Natalie begins to suspect that the deaths are inspired by various urban legends.
+            </p>
+            </div>
+
+            <!-- Play Button -->
+            <div class="play-section">
+                <button class="play-btn" onclick="playMovie()">
+                    <span>▶</span> Play Movie
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPlayingVideo = null;
+        
+        function playMovie() {
+            // Stop currently playing video
+            if (currentPlayingVideo) {
+                currentPlayingVideo.pause();
+                currentPlayingVideo.currentTime = 0;
+            }
+            
+            // Show video player
+            const videoPlayerContainer = document.getElementById('videoPlayerContainer');
+            const videoElement = document.getElementById('currentVideo');
+            const titleElement = document.getElementById('currentMovieTitle');
+            
+            // Set movie title
+            titleElement.textContent = 'Urban Legend (1998) Hindi';
+            
+            // Set video source (replace with your movie URL)
+        const movieUrl = 'https://pixeldrain.dev/api/file/UgJRr7f4?download';
+            videoElement.src = movieUrl;
+            videoPlayerContainer.style.display = 'block';
+            
+            // Load and play video
+            videoElement.load();
+            videoElement.play();
+            currentPlayingVideo = videoElement;
+            
+            // Scroll to top to show video player
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function hideVideoPlayer() {
+            const videoPlayerContainer = document.getElementById('videoPlayerContainer');
+            const videoElement = document.getElementById('currentVideo');
+            
+            if (videoElement) {
+                videoElement.pause();
+                videoElement.currentTime = 0;
+                currentPlayingVideo = null;
+            }
+            
+            videoPlayerContainer.style.display = 'none';
+        }
+        
+        // Hide video player when video ends
+        document.getElementById('currentVideo').addEventListener('ended', function() {
+            // You can add any action when video ends
+            console.log('Movie ended');
+        });
+        
+        // Auto-hide video player on mobile when scrolling down
+        let lastScrollTop = 0;
+        window.addEventListener('scroll', function() {
+            if (window.innerWidth <= 767) {
+                const videoPlayerContainer = document.getElementById('videoPlayerContainer');
+                const st = window.pageYOffset || document.documentElement.scrollTop;
+                
+                if (st > lastScrollTop && st > 100) {
+                    // Scrolling down
+                    videoPlayerContainer.style.opacity = '0.7';
+                } else {
+                    // Scrolling up
+                    videoPlayerContainer.style.opacity = '1';
+                }
+                lastScrollTop = st <= 0 ? 0 : st;
+            }
+        });
+    </script>
+</body>
+</html>
